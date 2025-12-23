@@ -12,3 +12,5 @@ dist/
 # IDE
 .vscode/
 .idea/
+.vercel/
+python-console/
