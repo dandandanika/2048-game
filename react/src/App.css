@@ -1,0 +1,130 @@
+
+.app {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  background: #d8e0eb; 
+  font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+  color: #f1c40f; 
+  padding: 2rem; 
+}
+
+h1 {
+  font-size: 3rem;
+  margin-bottom: 0rem;
+  padding-bottom: 0.4rem;
+  font-weight: 700;
+  color: #ddb120;
+}
+
+.ai-suggestion {
+  color: #54503e;
+}
+
+/* === CLEAN 4x4 GRID === */
+.board {
+  display: grid;
+  grid-template-columns: repeat(4, 100px);
+  grid-gap: 8px;
+  background: #2c5282; 
+  padding: 16px;
+  border-radius: 8px;
+  border: 2px solid #1565c0; 
+}
+
+/* === TILES === */
+.tile {
+  width: 100px;
+  height: 100px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.8rem;
+  font-weight: 700;
+  border-radius: 6px;
+  transition: transform 0.15s ease;
+}
+
+.tile:hover {
+  transform: scale(1.02);
+}
+
+/* === MESSAGES === */
+.message {
+  font-size: 1.8rem;
+  font-weight: 600;
+  margin: 1.5rem 0;
+  color: #f1c40f;
+}
+
+/* === BUTTON === */
+button {
+  padding: 12px 24px;
+  font-size: 1rem;
+  font-weight: 600;
+  background: #2c5282;
+  color: #e2e9f0;
+  margin: 1rem 0;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+button:hover {
+  background: #c29f15;
+  transform: translateY(-1px);
+}
+
+.suggestion {
+  font-size: 1.2rem;
+  height: 60px; 
+  background: #f2e5bd;
+  color: #54503e;
+  border-radius: 6px;
+  margin-bottom: 1rem;
+  font-weight: 500;
+  text-align: center;
+  display: flex;           
+  align-items: center;     
+  justify-content: center;
+  min-width: 250px;
+  animation: slideDown 0.3s ease;
+}
+
+.ai-toggle {
+  display: flex;
+  gap: 20px;
+}
+
+.ai-toggle button {
+  padding: 8px 25px;
+  border: 2px solid #cea322;
+  background: transparent;
+  color: #54503e;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: 400;
+  transition: all 0.2s;
+}
+
+.ai-toggle button.active,
+
+.ai-toggle button:hover {
+  background: #f2e5bd;
+  color: #54503e;
+}
+
+
+@keyframes slideDown {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
