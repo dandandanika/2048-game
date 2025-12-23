@@ -1,1 +1,14 @@
-.vercel
+# Dependencies
+node_modules/
+*.log
+.env
+.env.local
+.env.*
+
+# Build
+build/
+dist/
+
+# IDE
+.vscode/
+.idea/
