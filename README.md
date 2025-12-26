@@ -1,6 +1,6 @@
 # 2048 Game
 
-This is a 2048 game with **AI-suggested moves** built in. The app is a React frontend that can either run a built‑in Monte Carlo simulation or connect to a local LLM (Ollama / Llama 3) to suggest moves. 
+This is a 2048 game with **AI-suggested moves** built in. The app is built with a React frontend that can either run a built‑in Monte Carlo simulation or connect to a local LLM (Ollama / Llama 3) to suggest moves. 
 
 
 ## Game Rules
@@ -59,7 +59,7 @@ For each possible move (Left, Right, Up, Down):
 
 4. **Pick the best move**  
    - `getMonteCarloMove` iterates through all four directions, calls `monteCarloScore` on each valid resulting board, and keeps track of the move with the highest average score.  
-   - The UI displays that move (e.g. `⬅ LEFT`, `➡ RIGHT`, `⬆ UP`, `⬇ DOWN`) as the Monte Carlo suggestion; if all else fails, it defaults to `"UP"`. 
+   - The UI displays that move (e.g. `⬅ LEFT`, `➡ RIGHT`, `⬆ UP`, `⬇ DOWN`) based on the Monte Carlo suggestion. 
 
 Because the simulation is purely local and uses simple random playouts, it tends to be faster and more predictable than calling an external LLM, and it works even without internet access. 
 
@@ -117,7 +117,7 @@ Because the model runs locally, no game state is sent to external servers, but u
 
 ***
 
-## How to Run the App
+## How to Run the Game
 
 There are two main ways to run this app: **with** Ollama (LLM mode) or **without** Ollama (Monte Carlo only).
 
@@ -178,13 +178,14 @@ If you do not want to install Ollama:
 
 This project is organised in the following file structure: 
 
-react/
-  src/
-    game/
-        board.js        # Contains the main board logic 
-        ai.js           # Logic for AI suggested moves (both the Monte Carlo simulation and local LLM)
-        __tests__/
-            ai.js       # Test cases for Monte Carlo simulation calculations using Jest
+public/
+  index.html            # HTML entry point which connects to React 
+src/
+  game/
+      board.js          # Contains the main board logic 
+      ai.js             # Logic for AI suggested moves (both the Monte Carlo simulation and local LLM)
+      __tests__/
+          ai.js         # Test cases for Monte Carlo simulation calculations using Jest
             board.js    # Test cases for board logic using Jest
     App.js              # Main React component, renders the game UI
     App.css             # Styles for the game board and controls
