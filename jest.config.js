@@ -1,0 +1,12 @@
+
+module.exports = {
+  testEnvironment: 'jsdom',
+  setupFilesAfterEnv: ['<rootDir>/src/setupTests.js'],
+  moduleNameMapper: {
+    '\\.(css|less|scss|sass)$': 'identity-obj-proxy',
+  },
+  testMatch: [
+    '<rootDir>/src/**/*.test.js',
+    '<rootDir>/src/**/*.spec.js'
+  ],
+};

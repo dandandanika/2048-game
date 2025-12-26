@@ -1,70 +1,194 @@
-# Getting Started with Create React App
+# 2048 Game
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+This is a 2048 game with **AI-suggested moves** built in. The app is a React frontend that can either run a built‑in Monte Carlo simulation or connect to a local LLM (Ollama / Llama 3) to suggest moves. 
 
-## Available Scripts
 
-In the project directory, you can run:
+## Game Rules
 
-### `npm start`
+- The game uses a 4×4 grid.  
+- On each turn, the player can move tiles up, down, left, or right. A move is considered **valid** if at least one tile slides or merges.  
+- After every valid move, a new tile (2 or 4, with equal probability) is spawned in a random empty cell. 
+- The game ends when either:
+  - The player creates a 2048 tile (win), or  
+  - There are no valid moves available on the board (loss).
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in your browser.
+### Assumptions
 
-The page will reload when you make changes.\
-You may also see any lint errors in the console.
+- New tiles are placed uniformly at random over all empty cells.  
+- New tile values are 2 or 4 with probability 0.5 each.  
+- A tile can participate in at most one merge per move, consistent with standard 2048 rules.
+- When sliding tile towards one direction with multiple possible merges, the meres occur first from the far side of the board. (i.e.: for sliding to the Right, the right-most tiles are merged first)
 
-### `npm test`
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+## AI Suggested Moves
 
-### `npm run build`
+The app supports two modes for suggesting moves:
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
+1. **Monte Carlo Simulation**
+2. **Local LLM via Ollama**
 
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
+You can switch between these modes using the toggle buttons in the UI.
 
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
+***
 
-### `npm run eject`
+### Monte Carlo Tree Simulation
 
-**Note: this is a one-way operation. Once you `eject`, you can't go back!**
+This mode does not require any AI model or network connection; everything runs in the browser. This computes the best possible move by simulating valid moves repeatedly to determine the move with the best average final score. 
 
-If you aren't satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
+This mode uses a lightweight Monte Carlo  algorithm built on top of the core board logic in `src/game/ai.js` and `src/game/board.js`. 
 
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you're on your own.
+**How it evaluates a move**
 
-You don't have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn't feel obligated to use this feature. However we understand that this tool wouldn't be useful if you couldn't customize it when you are ready for it.
+For each possible move (Left, Right, Up, Down):
 
-## Learn More
+1. **Apply the move once**  
+   - The code calls the corresponding function (`moveLeft`, `moveRight`, `moveUp`, `moveDown`) on a copy of the current board.  
+   - If the move does not change the board, it is skipped as an invalid move. 
 
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
+2. **Run multiple random simulations**  
+   - Starting from the board after that move, `monteCarloScore` runs a number of complete random games (25 by default).  
+   - In each simulation:
+     - While the game is not over (`!isGameOver(simBoard)`), it repeatedly:
+       - Chooses a random move from the four directions.  
+       - Applies that move; if the board changes, it calls `addRandomTile` to spawn a new tile according to the normal 2048 rules.  
+       - If a random move does not change the board, that simulation stops early to avoid infinite loops. 
+     - When no valid moves remain, it computes the **final score** of that simulation as the sum of all tile values on the board (`simBoard.flat().reduce(...)`). 
 
-To learn React, check out the [React documentation](https://reactjs.org/).
+3. **Average the scores**  
+   - `monteCarloScore` accumulates the final board sums across all simulations for that move and divides by the number of simulations to obtain an **average expected score**.  
+   - This average reflects how strong the position tends to be if the player chooses that move and then plays randomly thereafter. 
 
-### Code Splitting
+4. **Pick the best move**  
+   - `getMonteCarloMove` iterates through all four directions, calls `monteCarloScore` on each valid resulting board, and keeps track of the move with the highest average score.  
+   - The UI displays that move (e.g. `⬅ LEFT`, `➡ RIGHT`, `⬆ UP`, `⬇ DOWN`) as the Monte Carlo suggestion; if all else fails, it defaults to `"UP"`. 
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/code-splitting](https://facebook.github.io/create-react-app/docs/code-splitting)
+Because the simulation is purely local and uses simple random playouts, it tends to be faster and more predictable than calling an external LLM, and it works even without internet access. 
 
-### Analyzing the Bundle Size
+***
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size](https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size)
 
-### Making a Progressive Web App
+### 2. LLM‑Based Suggestions via Ollama (Llama 3)
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app](https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app)
+This mode sends the current board state to a locally running LLM (Llama 3 via Ollama) and asks it to recommend a move.
 
-### Advanced Configuration
+**How it works**
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/advanced-configuration](https://facebook.github.io/create-react-app/docs/advanced-configuration)
+- The frontend converts the 4×4 board into a compact text format, and passes it within the following prompt along with the following instructions: 
 
-### Deployment
+'You are an expert 2048 player who always makes the best move to achieve high final scores. Move MUST change the board by sliding and or merging one or more tiles. Return ONE WORD: left, right, up, or down.'
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/deployment](https://facebook.github.io/create-react-app/docs/deployment)
+- The React app calls the local Ollama HTTP API (default: `http://localhost:11434`) with this prompt and the `llama3` model. 
+- The LLM responds with a suggested direction, which is parsed and applied in the UI when you click the LLM button.
 
-### `npm run build` fails to minify
+Because the model runs locally, no game state is sent to external servers, but users must install and run Ollama and download the Llama 3 model. 
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
+#### Running with Ollama
+
+1. **Install Ollama**
+
+   Download and install from: https://ollama.com  
+   (Supported on macOS, Windows, and Linux.)
+
+2. **Download the model**
+
+   ```bash
+   ollama pull llama3
+   ```
+   This fetches the Llama 3 model locally. 
+
+3. **Start the Ollama server**
+
+   ```bash
+   ollama serve
+   ```
+   This exposes the HTTP API at `http://localhost:11434`. 
+
+4. **Run the React app**
+
+   From the project’s React folder:
+
+   ```bash
+   cd react
+   npm install
+   npm start
+   ```
+
+   Open `http://localhost:3000` in a browser.  
+   Click the **LLM** toggle/button in the UI; suggested moves will now come from Llama 3 via the Ollama API. 
+
+***
+
+## How to Run the App
+
+There are two main ways to run this app: **with** Ollama (LLM mode) or **without** Ollama (Monte Carlo only).
+
+### Option A – With Ollama 3 (LLM + Monte Carlo)
+
+1. **Clone the repo**
+
+   ```bash
+   git clone https://github.com/<your-username>/<your-repo>.git
+   cd <your-repo>/react
+   ```
+
+2. **Install dependencies**
+
+   ```bash
+   npm install
+   ```
+
+3. **Install and start Ollama (once per machine)**
+
+   ```bash
+   # install from website first
+   ollama pull llama3
+   ollama serve
+   ```
+
+4. **Start the development server**
+
+   ```bash
+   npm start
+   ```
+
+5. Open `http://localhost:3000`, choose **LLM** in the UI, and play with LLM‑driven move suggestions. 
+
+### Option B – Without Ollama (Monte Carlo only / UI only)
+
+If you do not want to install Ollama:
+
+1. **Clone and install**
+
+   ```bash
+   git clone https://github.com/<your-username>/<your-repo>.git
+   cd <your-repo>/react
+   npm install
+   ```
+
+2. **Start the development server**
+
+   ```bash
+   npm start
+   ```
+
+3. Open `http://localhost:3000` and select the **Monte Carlo** toggle to get AI suggestions using the built‑in simulation.
+
+***
+
+## File Structure
+
+The project separates **frontend** concerns (React UI) from underlying game logic and integration code for clarity and easier testing. The exact paths may vary slightly depending on your local setup, but it follows the standard Create React App layout. 
+
+react/
+  src/
+    game/
+        board.js        # Contains the main board logic 
+        ai.js           # Logic for AI suggested moves (both the Monte Carlo simulation and local LLM)
+    App.js              # Main React component, renders the game UI
+    App.css             # Styles for the game board and controls
+    index.js            # Entry point, mounts <App /> into index.html
+    index.css           # Global styles
+    ...
+  package.json          # React app dependencies and scripts
+  package-lock.json     # Exact dependency lockfile
+
