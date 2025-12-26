@@ -19,7 +19,6 @@ This is a 2048 game with **AI-suggested moves** built in. The app is a React fro
 - A tile can participate in at most one merge per move, consistent with standard 2048 rules.
 - When sliding tile towards one direction with multiple possible merges, the meres occur first from the far side of the board. (i.e.: for sliding to the Right, the right-most tiles are merged first)
 
-
 ## AI Suggested Moves
 
 The app supports two modes for suggesting moves:
@@ -177,18 +176,30 @@ If you do not want to install Ollama:
 
 ## File Structure
 
-The project separates **frontend** concerns (React UI) from underlying game logic and integration code for clarity and easier testing. The exact paths may vary slightly depending on your local setup, but it follows the standard Create React App layout. 
+This project is organised in the following file structure: 
 
 react/
   src/
     game/
         board.js        # Contains the main board logic 
         ai.js           # Logic for AI suggested moves (both the Monte Carlo simulation and local LLM)
+        __tests__/
+            ai.js       # Test cases for Monte Carlo simulation calculations using Jest
+            board.js    # Test cases for board logic using Jest
     App.js              # Main React component, renders the game UI
     App.css             # Styles for the game board and controls
     index.js            # Entry point, mounts <App /> into index.html
     index.css           # Global styles
-    ...
+
   package.json          # React app dependencies and scripts
   package-lock.json     # Exact dependency lockfile
 
+## Testing
+
+To test the game logic and the Monte Carlo score calculator makes sense, the tests found in game/__tests__ verified the following:
+
+**Movement and merging**: Verifies that moves in all four directions slide tiles correctly and merge equal tiles only once per move, without creating invalid extra merges or corrupting rows/columns. 
+**Random tile generation**: Verifies that the exactly one new tile (2 or 4) is added to an empty spot after a move, and never overwrites existing non‑zero tiles or change a completely full board. 
+**Game‑over detection** Ensures the game will end given there are no empty tiles and no valid moves (no merges or tiles that can slide).
+**Monte Carlo score logic**: Checks that the Monte Carlo simulation returns a finite, non‑negative average score for a given board by simulating multiple random playouts, confirming the rollout logic terminates and respects the 2048 rules. 
+**Monte Carlo move selection**: Confirms that Monte Carlo simulation result always returns one of the four labeled directions.
