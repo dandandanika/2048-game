@@ -6,8 +6,8 @@ import {
   moveDown,
   addRandomTile,
   isGameOver,
-} from "./board";
-import { monteCarloScore, getMonteCarloMove } from "./ai";
+} from "../../src/game/board";  
+import { monteCarloScore, getMonteCarloMove } from "../../src/game/ai"; 
 
 // ---------- 1. Board movement and merging ----------
 
